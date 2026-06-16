@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HEALSOFTWORKS | Sistema de Pedidos</title>
+    
+    <!-- Swiper CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #ff4757;
+            --bg-dark: #121212;
+            --card-bg: #1e1e1e;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --success: #2ed573;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Utilidade para esconder telas */
+        .hidden { display: none !important; }
+
+        /* --- CABEÇALHO --- */
+        .topbar {
+            background-color: #000;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .brand h1 { margin: 0; font-size: 18px; color: #fff; }
+        .brand span { font-size: 11px; color: var(--primary); font-weight: 600; letter-spacing: 1px; }
+
+        /* --- TELA 1: CATÁLOGO --- */
+        #view-catalog { padding-bottom: 90px; }
+        
+        .hero {
+            padding: 20px;
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1550547660-d9450f859349?w=800&q=80') center/cover;
+        }
+        .hero h2 { margin: 0; font-size: 22px; color: #ffa502; }
+        
+        .section-title { padding: 20px; font-size: 18px; font-weight: 700; }
+
+        /* Carrossel */
+        .swiper { width: 100%; padding-left: 20px; padding-bottom: 40px; }
+        .swiper-slide {
+            width: 280px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #2a2a2a;
+        }
+        .product-img { width: 100%; height: 200px; object-fit: cover; }
+        .product-info { padding: 15px; }
+        .product-title { font-size: 16px; font-weight: 700; margin: 0 0 5px; }
+        .product-desc { font-size: 12px; color: var(--text-muted); margin-bottom: 15px; min-height: 50px; }
+        .product-footer { display: flex; justify-content: space-between; align-items: center; }
+        .product-price { font-size: 18px; font-weight: 700; }
+        .btn-add {
+            background: var(--primary); color: #fff; border: none; width: 35px; height: 35px;
+            border-radius: 10px; cursor: pointer; font-size: 16px;
+        }
+
+        /* Barra de Carrinho */
+        .cart-bar {
+            position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%);
+            width: calc(100% - 40px); max-width: 500px;
+            background: var(--success); color: #fff; padding: 15px; border-radius: 12px;
+            display: flex; justify-content: space-between; align-items: center; cursor: pointer; z-index: 1000;
+        }
+        .cart-bar .info { display: flex; flex-direction: column; }
+        .cart-bar .total { font-size: 18px; font-weight: 700; }
+
+        /* --- TELA 2: CHECKOUT (Cadastro + Pagamento) --- */
+        #view-checkout { padding: 20px; max-width: 600px; margin: 0 auto; }
+        
+        .btn-back {
+            background: none; border: none; color: var(--text-main); font-size: 16px;
+            margin-bottom: 20px; cursor: pointer; display: flex; align-items: center; gap: 8px;
+        }
+
+        .checkout-section {
+            background: var(--card-bg); padding: 20px; border-radius: 16px; margin-bottom: 20px; border: 1px solid #333;
+        }
+        .checkout-section h3 { margin: 0 0 15px; font-size: 16px; color: var(--primary); border-bottom: 1px solid #333; padding-bottom: 10px; }
+
+        /* Resumo do Pedido */
+        #order-items-list { font-size: 14px; margin-bottom: 15px; }
+        .order-item { display: flex; justify-content: space-between; margin-bottom: 8px; color: #ccc; }
+        .order-total-row { display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; border-top: 1px dashed #555; padding-top: 10px; }
+
+        /* Formulários */
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 5px; }
+        .form-control {
+            width: 100%; padding: 12px; background: #121212; border: 1px solid #444; color: #fff;
+            border-radius: 8px; font-family: inherit; box-sizing: border-box;
+        }
+        .form-control:focus { outline: none; border-color: var(--primary); }
+
+        select.form-control { appearance: none; }
+
+        .btn-finish {
+            width: 100%; background: var(--success); color: #fff; border: none; padding: 15px;
+            border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer;
+            display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CABEÇALHO PADRÃO -->
+    <div class="topbar">
+        <div class="brand">
+            <h1>HEALSOFTWORKS</h1>
+            <span>On-line Sales App</span>
+        </div>
+        <i class="fa-solid fa-store" style="color: #fff;"></i>
+    </div>
+
+    <!-- ==========================================
+         TELA 1: CATÁLOGO E CARROSSÉIS
+    =========================================== -->
+    <div id="view-catalog">
+        <div class="hero">
+            <h2>Cardápio Digital</h2>
+        </div>
+
+        <div class="section-title">🔥 Destaques</div>
+        
+        <!-- Carrossel Swiper -->
+        <div class="swiper">
+            <div class="swiper-wrapper">
+                <!-- Produto 1 -->
+                <div class="swiper-slide">
+                    <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&q=80" alt="Smash" class="product-img">
+                    <div class="product-info">
+                        <h3 class="product-title">Smash Supremo</h3>
+                        <p class="product-desc">Duplo smash 90g, queijo cheddar e maionese da casa.</p>
+                        <div class="product-footer">
+                            <div class="product-price">R$ 34,90</div>
+                            <button class="btn-add" onclick="addCart('Smash Supremo', 34.90, this)"><i class="fa-solid fa-plus"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Produto 2 -->
+                <div class="swiper-slide">
+                    <img src="https://images.unsplash.com/photo-1615719413546-198b25453f85?w=600&q=80" alt="Ribs" class="product-img">
+                    <div class="product-info">
+                        <h3 class="product-title">BBQ Ribs</h3>
+                        <p class="product-desc">Blend de costela, queijo prato, cebola crispy e barbecue.</p>
+                        <div class="product-footer">
+                            <div class="product-price">R$ 38,50</div>
+                            <button class="btn-add" onclick="addCart('BBQ Ribs', 38.50, this)"><i class="fa-solid fa-plus"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Produto 3 -->
+                <div class="swiper-slide">
+                    <img src="https://images.unsplash.com/photo-1576107232684-1279f390859f?w=600&q=80" alt="Fritas" class="product-img">
+                    <div class="product-info">
+                        <h3 class="product-title">Fritas com Cheddar</h3>
+                        <p class="product-desc">Porção de batatas com creme de cheddar e bacon.</p>
+                        <div class="product-footer">
+                            <div class="product-price">R$ 22,00</div>
+                            <button class="btn-add" onclick="addCart('Fritas com Cheddar e Bacon', 22.00, this)"><i class="fa-solid fa-plus"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botão Carrinho Fixo -->
+        <div class="cart-bar hidden" id="cart-bar" onclick="abrirCheckout()">
+            <div class="info">
+                <span id="cart-qtd" style="font-size: 12px;">0 itens</span>
+                <span class="total" id="cart-total">R$ 0,00</span>
+            </div>
+            <div style="font-weight: 700;">Avançar <i class="fa-solid fa-arrow-right"></i></div>
+        </div>
+    </div>
+
+
+    <!-- ==========================================
+         TELA 2: CARRINHO E CADASTRO DO CLIENTE
+    =========================================== -->
+    <div id="view-checkout" class="hidden">
+        
+        <button class="btn-back" onclick="fecharCheckout()">
+            <i class="fa-solid fa-arrow-left"></i> Voltar ao Cardápio
+        </button>
+
+        <!-- Resumo do Pedido -->
+        <div class="checkout-section">
+            <h3><i class="fa-solid fa-basket-shopping"></i> Seu Pedido</h3>
+            <div id="order-items-list">
+                <!-- Itens injetados via JS -->
+            </div>
+            <div class="order-total-row">
+                <span>Total a Pagar</span>
+                <span id="checkout-total">R$ 0,00</span>
+            </div>
+        </div>
+
+        <!-- Dados do Cliente -->
+        <div class="checkout-section">
+            <h3><i class="fa-solid fa-user"></i> Seus Dados</h3>
+            <div class="form-group">
+                <label>Nome Completo</label>
+                <input type="text" id="cli-nome" class="form-control" placeholder="Ex: João da Silva">
+            </div>
+            <div class="form-group">
+                <label>Telefone / WhatsApp</label>
+                <input type="tel" id="cli-tel" class="form-control" placeholder="(00) 00000-0000">
+            </div>
+            <div class="form-group">
+                <label>Endereço de Entrega Completo</label>
+                <input type="text" id="cli-end" class="form-control" placeholder="Rua, Número, Bairro, Referência">
+            </div>
+        </div>
+
+        <!-- Pagamento -->
+        <div class="checkout-section">
+            <h3><i class="fa-solid fa-wallet"></i> Forma de Pagamento</h3>
+            <div class="form-group">
+                <select id="cli-pagamento" class="form-control">
+                    <option value="" disabled selected>Selecione como quer pagar...</option>
+                    <option value="PIX (Chave enviada no WhatsApp)">PIX</option>
+                    <option value="Cartão de Crédito na Entrega">Cartão de Crédito na Entrega</option>
+                    <option value="Cartão de Débito na Entrega">Cartão de Débito na Entrega</option>
+                    <option value="Dinheiro">Dinheiro</option>
+                </select>
+            </div>
+            <div class="form-group hidden" id="div-troco">
+                <label>Precisa de troco para quanto?</label>
+                <input type="text" id="cli-troco" class="form-control" placeholder="Ex: Troco para R$ 100">
+            </div>
+        </div>
+
+        <button class="btn-finish" onclick="enviarPedido()">
+            Enviar Pedido para o WhatsApp <i class="fa-brands fa-whatsapp" style="font-size: 20px;"></i>
+        </button>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
+
+    <script>
+        // 1. Inicia o Carrossel
+        new Swiper('.swiper', { slidesPerView: 'auto', spaceBetween: 15 });
+
+        // Variáveis de Estado
+        let carrinho = [];
+        let total = 0;
+
+        // 2. Função para adicionar produto
+        function addCart(nome, preco, btn) {
+            carrinho.push({ nome, preco });
+            total += preco;
+            
+            // Mostra e atualiza a barra flutuante
+            document.getElementById('cart-bar').classList.remove('hidden');
+            document.getElementById('cart-qtd').innerText = `${carrinho.length} item(ns)`;
+            document.getElementById('cart-total').innerText = `R$ ${total.toFixed(2).replace('.', ',')}`;
+
+            // Efeito visual no botão
+            let iconeOriginal = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-check"></i>';
+            btn.style.background = 'var(--success)';
+            setTimeout(() => {
+                btn.innerHTML = iconeOriginal;
+                btn.style.background = 'var(--primary)';
+            }, 800);
+        }
+
+        // 3. Navegação entre telas
+        function abrirCheckout() {
+            document.getElementById('view-catalog').classList.add('hidden');
+            document.getElementById('view-checkout').classList.remove('hidden');
+            
+            // Popula resumo do pedido
+            window.scrollTo(0, 0); // Sobe a tela
+            let htmlItens = '';
+            carrinho.forEach(item => {
+                htmlItens += `<div class="order-item"><span>1x ${item.nome}</span><span>R$ ${item.preco.toFixed(2).replace('.', ',')}</span></div>`;
+            });
+            document.getElementById('order-items-list').innerHTML = htmlItens;
+            document.getElementById('checkout-total').innerText = `R$ ${total.toFixed(2).replace('.', ',')}`;
+        }
+
+        function fecharCheckout() {
+            document.getElementById('view-checkout').classList.add('hidden');
+            document.getElementById('view-catalog').classList.remove('hidden');
+        }
+
+        // 4. Mostrar campo de troco apenas se for dinheiro
+        document.getElementById('cli-pagamento').addEventListener('change', function() {
+            if(this.value === 'Dinheiro') {
+                document.getElementById('div-troco').classList.remove('hidden');
+            } else {
+                document.getElementById('div-troco').classList.add('hidden');
+            }
+        });
+
+        // 5. Compilar e Enviar via WPP
+        function enviarPedido() {
+            // Coleta dados
+            let nome = document.getElementById('cli-nome').value;
+            let end = document.getElementById('cli-end').value;
+            let pag = document.getElementById('cli-pagamento').value;
+            let troco = document.getElementById('cli-troco').value;
+
+            // Validação simples
+            if(!nome || !end || !pag) {
+                alert("Por favor, preencha seu Nome, Endereço e Forma de Pagamento antes de enviar!");
+                return;
+            }
+
+            // Monta Mensagem
+            let msg = `*NOVO PEDIDO - HEALSOFTWORKS* 🚀%0A`;
+            msg += `--------------------------------%0A`;
+            msg += `*👤 DADOS DO CLIENTE*%0A`;
+            msg += `Nome: ${nome}%0A`;
+            msg += `Endereço: ${end}%0A%0A`;
+            
+            msg += `*🍔 RESUMO DO PEDIDO*%0A`;
+            carrinho.forEach(item => {
+                msg += `▪️ 1x ${item.nome} (R$ ${item.preco.toFixed(2).replace('.', ',')})%0A`;
+            });
+            msg += `%0A*💰 TOTAL A PAGAR: R$ ${total.toFixed(2).replace('.', ',')}*%0A%0A`;
+
+            msg += `*💳 PAGAMENTO*%0A`;
+            msg += `Forma: ${pag}%0A`;
+            if(pag === 'Dinheiro' && troco) {
+                msg += `Observação: ${troco}%0A`;
+            }
+
+            // Substitua pelo número da loja
+            let numeroLoja = "5511999999999"; 
+            window.open(`https://wa.me/${numeroLoja}?text=${msg}`, '_blank');
+        }
+    </script>
+</body>
+</html>
